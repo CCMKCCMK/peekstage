@@ -2,7 +2,9 @@
 
 **Your agent is testing an app. Have you got your Mac back yet?**
 
-![Without PeekStage the app covers your work; with it, the app runs on a second screen shown in a small window](docs/before-after.svg)
+![Without PeekStage the app under test jumps in front and swallows what you type. With it, the app runs on its own screen, an agent orders coffee there, and you keep writing.](docs/demo.gif)
+
+<sub>A real recording, not sped up: real key presses, and an agent script clicking through Cua Driver. [Video](docs/demo.mp4) · [record it yourself](demo/record.sh)</sub>
 
 Have you ever let an agent test a Mac app while you were working?
 
@@ -43,7 +45,7 @@ It builds the app on your Mac in a few seconds and adds the `peekstage` command 
 
 ```bash
 peekstage open Calculator     # starts on the stage
-peekstage view                # look in
+peekstage view                # look in; `view close` closes the window
 peekstage put "My App"        # move a running app there; its new windows follow
 peekstage shot stage.png      # a picture, for any agent
 peekstage back                # everything back to your screen

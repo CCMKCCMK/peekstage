@@ -83,7 +83,7 @@ PeekStage: a second screen for your agent, and a window for you to look in.
       [--title <text>]              only the windows with this text in their title
   peekstage back [<app>]            bring its windows back, or everybody's
   peekstage shot <file.png>         picture of the stage, one pixel per point
-  peekstage view                    open the window that shows the stage
+  peekstage view [close]            open (or close) the window that shows the stage
   peekstage status                  where the stage is, who is on it, what is not allowed yet
   peekstage setup                   ask macOS for the two permissions
   peekstage off                     bring everything back and remove the stage

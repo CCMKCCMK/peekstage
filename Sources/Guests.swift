@@ -92,10 +92,18 @@ final class Guests {
         try needAccess()
         let leaving: [Guest]
         if let name {
+            if let id = returning.keys.first(where: { $0 == name || $0 == Self.find(name).flatMap(Bundle.init(url:))?.bundleIdentifier }),
+               NSRunningApplication.runningApplications(withBundleIdentifier: id).isEmpty {
+                returning[id] = nil  // it has quit and shall not come back here
+                return []
+            }
             let app = try running(name)
             guard let guest = guests[app.processIdentifier] else { throw Refusal("\(name) is not on the stage.") }
             leaving = [guest]
-        } else { leaving = Array(guests.values) }
+        } else {
+            leaving = Array(guests.values)
+            returning = [:]  // also apps that have quit since
+        }
         for guest in leaving {
             guests[guest.app.processIdentifier] = nil
             if let id = guest.app.bundleIdentifier { returning[id] = nil }

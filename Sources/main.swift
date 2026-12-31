@@ -65,7 +65,10 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
             return try await guests.open(name(), documents: files, arguments: after, mayTakeFocus: focus)
         case "put": return try guests.put(name(), title: title, mayTakeFocus: focus)
         case "back": return ["back": try guests.back(rest.first)]
-        case "view": viewer.show(); return [:]
+        case "view":
+            guard rest.isEmpty || rest == ["close"] else { throw Refusal("Only: peekstage view, peekstage view close") }
+            if rest.isEmpty { viewer.show() } else { viewer.window.close() }
+            return [:]
         case "setup": return setup()
         case "shot": return try await shot(to: name())
         default: throw Refusal("Unknown command.")
