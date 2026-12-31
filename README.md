@@ -33,7 +33,7 @@ Send this to your agent:
 
 > Install PeekStage from https://github.com/CCMKCCMK/peekstage: read the README, run install.sh, then tell me which two switches I have to turn on. From now on, test Mac apps there.
 
-Or do it yourself (macOS 14 or later, with Apple's command line tools):
+Or do it yourself (macOS 14 or later, with Apple's command line tools; installing is [tested](https://github.com/CCMKCCMK/peekstage/actions/workflows/test.yml) on macOS 15 and 26, daily use on 27):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/CCMKCCMK/peekstage/main/install.sh | bash
