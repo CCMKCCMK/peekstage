@@ -44,7 +44,12 @@ if [[ ! -f $keys ]]; then
 fi
 security unlock-keychain -p "$(<"$home/password")" "$keys"
 id=$(security find-certificate -c "$name" -Z "$keys" | awk '/SHA-1/{print $NF}')
-quietly codesign -f -s "$id" --keychain "$keys" $app
+# codesign only finds the certificate in a keychain on the search list: on it for this moment.
+list=(); while IFS= read -r k; do k="${k#*\"}"; k="${k%\"*}"; [[ "$k" == "$keys" ]] || list+=("$k"); done < <(security list-keychains -d user)
+security list-keychains -d user -s ${list[@]+"${list[@]}"} "$keys"
+signed=0; quietly codesign -f -s "$id" --keychain "$keys" $app || signed=1
+security list-keychains -d user -s ${list[@]+"${list[@]}"}
+[[ $signed == 0 ]] || exit 1
 codesign --verify $app
 done=1
 rm build/Display.o

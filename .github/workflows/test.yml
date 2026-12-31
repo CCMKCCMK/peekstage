@@ -17,7 +17,11 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: sw_vers && swift --version && ./test.sh
-      - run: PEEKSTAGE_NO_SETUP=1 ./install.sh
+      - name: Install, and leave the list of keychains as it was
+        run: |
+          security list-keychains -d user > before
+          PEEKSTAGE_NO_SETUP=1 ./install.sh
+          security list-keychains -d user | diff before -
       - name: The stage exists
         run: |
           ~/.local/bin/peekstage on | tee on.json
