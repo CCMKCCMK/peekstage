@@ -22,10 +22,10 @@ A deliberately rude test app opens a window, then a second one, then pushes itse
 | | started normally | `peekstage open` |
 |---|---|---|
 | First window on your screen | the whole time | never |
-| Second window on your screen | the whole time | about 1/100 s |
+| Second window on your screen | the whole time | 1 to 2/100 s |
 | Takes the front, and your keyboard | yes | no |
 
-Measured on one MacBook with macOS 27.2. If an app is restarted by something other than `peekstage open`, it can flash for about 0.15 s.
+Measured on one MacBook with macOS 27.2. If an app is restarted by something other than `peekstage open`, it can flash for up to about 0.25 s.
 
 ## Install
 
