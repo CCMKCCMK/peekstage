@@ -1,0 +1,29 @@
+# A fresh Mac: do the tests pass, does the installer work, does macOS allow the stage,
+# and is everything gone after --uninstall? The two permissions need a person, so what
+# depends on them (moving windows, pictures) is tested by Tests/live.sh on a real Mac.
+name: test
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: sw_vers && swift --version && ./test.sh
+      - run: PEEKSTAGE_NO_SETUP=1 ./install.sh
+      - name: The stage exists
+        run: |
+          ~/.local/bin/peekstage on | tee on.json
+          python3 -c 'import json; s = json.load(open("on.json")); assert s["ok"] and s["stage"]["width"] > 1000, s'
+      - run: ~/.local/bin/peekstage status; ~/.local/bin/peekstage open Calculator || true
+      - run: PEEKSTAGE_NO_SETUP=1 ./install.sh && ~/.local/bin/peekstage status
+      - name: Uninstall leaves nothing
+        run: |
+          ./install.sh --uninstall
+          ! ls -d ~/Applications/PeekStage.app ~/.local/bin/peekstage ~/.claude/skills/peekstage "$HOME/Library/Application Support/PeekStage" 2>/dev/null

@@ -85,6 +85,7 @@ PeekStage: a second screen for your agent, and a window for you to look in.
   peekstage shot <file.png>         picture of the stage, one pixel per point
   peekstage view [close]            open (or close) the window that shows the stage
   peekstage status                  where the stage is, who is on it, what is not allowed yet
+  peekstage login on|off            start by itself when you sign in to this Mac
   peekstage setup                   ask macOS for the two permissions
   peekstage off                     bring everything back and remove the stage
 
@@ -96,7 +97,7 @@ Every answer is one line of JSON with "ok"; a failure also ends with exit code 1
 func runCommand(_ words: [String]) -> Int32 {
     guard let first = words.first, !["help", "--help", "-h"].contains(first) else { print(help); return 0 }
     // A mistyped command must not start the app.
-    guard ["on", "open", "put", "back", "shot", "view", "status", "setup", "off"].contains(first) else {
+    guard ["on", "open", "put", "back", "shot", "view", "status", "login", "setup", "off"].contains(first) else {
         FileHandle.standardError.write(Data("Unknown command \"\(first)\".\n\n\(help)\n".utf8)); return 2
     }
     func call() -> Data? {

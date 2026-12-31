@@ -49,6 +49,7 @@ peekstage view                # look in; `view close` closes the window
 peekstage put "My App"        # move a running app there; its new windows follow
 peekstage shot stage.png      # a picture, for any agent
 peekstage back                # everything back to your screen
+peekstage login on            # start by itself when you sign in
 ```
 
 Every answer is one line of JSON. `peekstage help` has the rest, and the [skill](skills/peekstage/SKILL.md) tells agents how to behave.

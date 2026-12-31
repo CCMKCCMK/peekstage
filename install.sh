@@ -10,7 +10,7 @@ bin="$HOME/.local/bin"
 skills=("$HOME/.claude/skills" "$HOME/.agents/skills")   # Claude Code; Codex and others
 
 if [[ "${1:-}" == --uninstall ]]; then
-  [[ -x "$bin/peekstage" ]] && "$bin/peekstage" off >/dev/null || true
+  [[ -x "$bin/peekstage" ]] && { "$bin/peekstage" login off; "$bin/peekstage" off; } >/dev/null || true
   rm -rf "$app" "$bin/peekstage" "${skills[@]/%//peekstage}" "$HOME/Library/Application Support/PeekStage"
   tccutil reset All local.peekstage >/dev/null 2>&1 || true
   echo "PeekStage is gone."; exit

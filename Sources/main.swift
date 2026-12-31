@@ -69,6 +69,9 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
             guard rest.isEmpty || rest == ["close"] else { throw Refusal("Only: peekstage view, peekstage view close") }
             if rest.isEmpty { viewer.show() } else { viewer.window.close() }
             return [:]
+        case "login":
+            guard rest == ["on"] || rest == ["off"] else { throw Refusal("Only: peekstage login on, peekstage login off") }
+            return try login(rest == ["on"])
         case "setup": return setup()
         case "shot": return try await shot(to: name())
         default: throw Refusal("Unknown command.")
@@ -80,7 +83,7 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         var missing: [String] = []
         if !AXIsProcessTrusted() { missing.append("Accessibility") }
         if !CGPreflightScreenCaptureAccess() { missing.append("Screen Recording") }
-        var value: [String: Any] = ["running": true, "apps": guests.list, "missing_permissions": missing, "viewer_open": viewer.isOpen, "focus_kept": guests.focusKept]
+        var value: [String: Any] = ["running": true, "apps": guests.list, "missing_permissions": missing, "viewer_open": viewer.isOpen, "at_login": SMAppService.mainApp.status == .enabled, "focus_kept": guests.focusKept]
         value["stage"] = stage.ready ? ["display_id": Int(stage.id), "x": Int(b.minX), "y": Int(b.minY), "width": Int(b.width), "height": Int(b.height)] : NSNull()
         if !stage.ready { value["error"] = "This version of macOS did not allow a virtual display." }
         return value
@@ -137,8 +140,14 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc func bringBack() { _ = try? guests.back(nil) }
     @objc func allow() { _ = setup() }
     @objc func atLogin() {
+        do { _ = try login(SMAppService.mainApp.status != .enabled) } catch { SMAppService.openSystemSettingsLoginItems() }
+    }
+    private func login(_ on: Bool) throws -> [String: Any] {
         let me = SMAppService.mainApp
-        if me.status == .enabled { try? me.unregister() } else { try? me.register() }
+        if on, me.status != .enabled { try me.register() }
+        if !on, me.status == .enabled { try me.unregister() }
+        guard me.status != .requiresApproval else { throw Refusal("macOS wants the person at this Mac to allow it: System Settings > General > Login Items.") }
+        return ["at_login": me.status == .enabled]
     }
 
     private func buildMainMenu() {
