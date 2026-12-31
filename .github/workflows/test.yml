@@ -32,3 +32,8 @@ jobs:
         run: |
           ./install.sh --uninstall
           ! ls -d ~/Applications/PeekStage.app ~/.local/bin/peekstage ~/.claude/skills/peekstage "$HOME/Library/Application Support/PeekStage" 2>/dev/null
+      - name: The one line from the README
+        if: github.ref == 'refs/heads/main'
+        run: |
+          cd / && curl -fsSL https://raw.githubusercontent.com/CCMKCCMK/peekstage/main/install.sh | PEEKSTAGE_NO_SETUP=1 bash
+          ~/.local/bin/peekstage on
