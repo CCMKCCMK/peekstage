@@ -28,21 +28,24 @@ P
 home="$HOME/Library/Application Support/PeekStage/signing"
 keys="$home/signing.keychain-db"
 name="PeekStage local signing"
+quietly() { local said; said=$("$@" 2>&1) || { printf '%s\n' "Signing failed at: $1 $2" "$said" >&2; return 1; }; }
+ssl=/usr/bin/openssl   # the one of macOS; a certificate packed by a newer one may not import
 if [[ ! -f $keys ]]; then
   mkdir -p "$home"; chmod 700 "$home"
-  t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
-  (umask 077; openssl rand -hex 24 > "$home/password")
+  t=$(mktemp -d); trap 'rm -rf "$t"; [[ -n "${done:-}" ]] || rm -f "$keys" "$home/password"' EXIT
+  (umask 077; $ssl rand -hex 24 > "$home/password")
   pass=$(<"$home/password")
   printf '[req]\ndistinguished_name=n\nx509_extensions=e\nprompt=no\n[n]\nCN=%s\n[e]\nbasicConstraints=critical,CA:false\nkeyUsage=critical,digitalSignature\nextendedKeyUsage=critical,codeSigning\n' "$name" > "$t/c"
-  openssl req -x509 -newkey rsa:2048 -nodes -days 7300 -config "$t/c" -keyout "$t/k" -out "$t/crt" 2>/dev/null
-  openssl pkcs12 -export -inkey "$t/k" -in "$t/crt" -out "$t/p12" -passout "pass:$pass"
-  security create-keychain -p "$pass" "$keys"
-  security import "$t/p12" -f pkcs12 -k "$keys" -P "$pass" -T /usr/bin/codesign >/dev/null
-  security set-key-partition-list -S apple-tool:,apple: -s -k "$pass" "$keys" >/dev/null
+  quietly $ssl req -x509 -newkey rsa:2048 -nodes -days 7300 -config "$t/c" -keyout "$t/k" -out "$t/crt"
+  quietly $ssl pkcs12 -export -inkey "$t/k" -in "$t/crt" -out "$t/p12" -passout "pass:$pass"
+  quietly security create-keychain -p "$pass" "$keys"
+  quietly security import "$t/p12" -f pkcs12 -k "$keys" -P "$pass" -T /usr/bin/codesign
+  quietly security set-key-partition-list -S apple-tool:,apple: -s -k "$pass" "$keys"
 fi
 security unlock-keychain -p "$(<"$home/password")" "$keys"
 id=$(security find-certificate -c "$name" -Z "$keys" | awk '/SHA-1/{print $NF}')
-codesign -f -s "$id" --keychain "$keys" $app 2>/dev/null
+quietly codesign -f -s "$id" --keychain "$keys" $app
 codesign --verify $app
+done=1
 rm build/Display.o
 echo "built $app ($(du -sh $app | cut -f1 | tr -d ' '))"
